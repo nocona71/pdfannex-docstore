@@ -1,7 +1,7 @@
 """Integration test: plain files and docstore documents joined in one document.
 
 Needs a pdfannex checkout (package and CLI). Point PDFANNEX_HOME at it; the default is the
-parent of this directory, which is right inside the pdfannex repository. Skipped if not found
+parent of this repository, i.e. a sibling `pdfannex` checkout. Skipped if not found
 or if texlua, pdflatex, pdftotext or curl are missing.
 """
 

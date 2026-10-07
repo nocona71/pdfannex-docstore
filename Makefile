@@ -1,6 +1,6 @@
 .PHONY: test test-fast package clean
 test:
-	bash -n scripts/package
+	shellcheck scripts/package scripts/install-texmfhome-tds.sh
 	python3 test_docstore.py
 	python3 test_integration.py
 	python3 test_package.py

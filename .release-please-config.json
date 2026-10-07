@@ -1,0 +1,15 @@
+{
+  "packages": {
+    ".": {
+      "release-type": "simple",
+      "package-name": "pdfannex-docstore",
+      "include-v-in-tag": true,
+      "bump-minor-pre-major": true,
+      "extra-files": [
+        "VERSION",
+        "pdfannex-docstore.sty",
+        "ctan/pdfannex-docstore-doc.tex"
+      ]
+    }
+  }
+}

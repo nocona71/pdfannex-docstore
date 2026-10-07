@@ -1,0 +1,16 @@
+*.aux
+*.log
+*.out
+*.toc
+*.loa
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+build/
+/pdfannex-docstore-ctan.zip
+/ctan/pdfannex-docstore-doc.pdf
+missfont.log
+.DS_Store
+*.xdv
+.env
+__pycache__/

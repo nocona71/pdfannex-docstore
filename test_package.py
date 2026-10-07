@@ -105,12 +105,6 @@ class AdapterPackage(unittest.TestCase):
                 shutil.copytree(source, target, ignore=ignore)
             else:
                 shutil.copy2(source, target)
-        sidecar_scripts = cls.project.parent / "scripts"
-        sidecar_scripts.mkdir()
-        shutil.copy2(
-            CORE / "scripts/install-texmfhome-tds.sh",
-            sidecar_scripts / "install-texmfhome-tds.sh",
-        )
         result = run(["make", "package"], cls.project, os.environ.copy(), check=False)
         if result.returncode:
             raise RuntimeError(result.stdout + result.stderr)

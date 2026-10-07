@@ -34,7 +34,7 @@ Set `PDFANNEX_DOCSTORE_URL` to the service base URL and, if needed,
 revision during `prepare`.
 
 For the protocol details and test server, see the
-[adapter-example repository](https://github.com/nocona71/pdfannex/tree/main/adapter-example).
+[pdfannex-docstore repository](https://github.com/nocona71/pdfannex-docstore).
 
 ## License
 

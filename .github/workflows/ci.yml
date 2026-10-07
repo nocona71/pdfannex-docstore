@@ -1,6 +1,4 @@
-# Template only while adapter-example is a subdirectory; GitHub activates it
-# when this directory is separated into its own repository.
-name: Adapter CI
+name: CI
 
 on:
   push:
@@ -10,8 +8,12 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:
+  check:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -22,7 +24,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            curl poppler-utils python3 texlive-extra-utils texlive-fonts-recommended \
+            curl make poppler-utils python3 shellcheck texlive-extra-utils texlive-fonts-recommended \
             texlive-latex-base texlive-latex-extra texlive-luatex
 
       - name: Checkout pdfannex for integration tests
@@ -35,3 +37,29 @@ jobs:
         uses: ./.github/actions/test
         with:
           pdfannex-home: pdfannex
+
+      - name: Build CTAN archive
+        run: make package
+
+      - name: Upload CTAN archive
+        uses: actions/upload-artifact@v7
+        with:
+          name: docstore-adapter-ctan-archive
+          path: pdfannex-docstore-ctan.zip
+          if-no-files-found: error
+
+      - name: Upload TDS archive
+        uses: actions/upload-artifact@v7
+        with:
+          name: docstore-adapter-tds-archive
+          path: |
+            build/distrib/tds/pdfannex-docstore.tds.zip
+            build/distrib/tds/install-texmfhome-tds.sh
+          if-no-files-found: error
+
+  ctan-e2e:
+    needs: check
+    uses: ./.github/workflows/ctan-e2e.yml
+    with:
+      artifact: docstore-adapter-ctan-archive
+      tds_artifact: docstore-adapter-tds-archive

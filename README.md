@@ -1,10 +1,17 @@
-# adapter-example: template for pdfannex resolvers
+# pdfannex-docstore: a pdfannex resolver and template
 
 A complete, self-contained example of a pdfannex source adapter (Resolver
-Protocol 1). Copy this directory as the start of your own adapter (Paperless,
-SharePoint, ...). Nothing here depends on the rest of the pdfannex repository;
-runtime use needs `texlua` (TeX Live) and `curl`; Python 3 is needed only for
-the mock server and tests.
+Protocol 1), originally developed inside the
+[`nocona71/pdfannex`](https://github.com/nocona71/pdfannex) monorepo as
+`adapter-example/` and extracted to this standalone repository (see that
+repo's [ADR 0017](https://github.com/nocona71/pdfannex/blob/main/docs/decisions/0017-adapter-ci-composite-action.md)).
+Copy this repository as the start of your own adapter (Paperless,
+SharePoint, ...). Nothing here depends on anything outside this repository at
+runtime; it needs `texlua` (TeX Live) and `curl`. Python 3 is needed only for
+the mock server and tests. `pdfannex-docstore.sty` declares a version
+dependency on `pdfannex`, resolved by the user's TeX installation — this repo
+otherwise has no build-time or CI-time dependency on the core package except
+for its own integration/e2e tests (see below).
 
 | File | Purpose |
 |---|---|
@@ -13,19 +20,21 @@ the mock server and tests.
 | `docstore_server.py` | Mock document service (HTTP) with fault injection, for tests and demos |
 | `conformance.py` | Generic protocol conformance check for any resolver |
 | `test_docstore.py` | Module tests of the adapter alone (`make test`) |
-| `test_integration.py` | Plain files and docstore documents in one document, with the real pdfannex package and CLI (`PDFANNEX_HOME`, default `..`; skipped if absent) |
+| `test_integration.py` | Plain files and docstore documents in one document, with a real pdfannex checkout and CLI (`PDFANNEX_HOME`, default `..`, i.e. a sibling checkout; skipped if absent) |
 | `test_package.py` | CTAN/TDS archive checks and isolated TDS/CTAN install locked-build tests (`make test-fast`) |
 | `e2e_ctan.py` | End-to-end install test for the built core and adapter CTAN archives |
+| `release_tds_latexmk_e2e.py` | Manual smoke test of released core + adapter TDS artifacts with a first-build `latexmk` run |
 | `build.lua`, `ctan/` | Standalone `l3build` configuration and user-facing package docs |
 | `pdfannex-docstore.sty` | Optional companion package; requires pdfannex dated 2026/05/01 or later |
-| `.github/actions/test/action.yml` | Composite test action invoked by the monorepo CI and reusable after extracting this directory |
-| `.github/workflows/ci.yml` | Workflow template; GitHub activates it only after this directory is a repository root |
+| `.github/actions/test/action.yml` | Composite test action invoked by this repo's own CI |
+| `.github/workflows/ci.yml` | CI: unit tests, packaging, and a combined install/e2e test against a sibling `pdfannex` checkout |
+| `.github/workflows/release-please.yml`, `ctan-release.yml` | Independent versioning and CTAN/TDS release, mirroring the core repository |
 
 The composite action runs `make test` and accepts `pdfannex-home` for the core
-checkout used by integration tests. In this repository, root CI invokes it with
-the workspace path. After separating this directory, the workflow template
-checks out `nocona71/pdfannex` beside the adapter and passes that checkout path.
-The caller must install the test tools listed in the workflow template.
+checkout used by integration tests. This repository's own CI checks out
+`nocona71/pdfannex` beside the adapter and passes that checkout path. Anyone
+invoking the action elsewhere must install the test tools listed in the
+workflow.
 
 Run the focused installed-package test with `make test-fast`; it builds core
 and adapter packages in temporary trees and verifies isolated TDS and CTAN
@@ -98,7 +107,7 @@ environment, never in the lock, the requests file or the document.
 
 ## Build your own adapter
 
-1. Copy this directory and rename the script to `pdfannex-resolver-SCHEME`.
+1. Copy this repository and rename the script to `pdfannex-resolver-SCHEME`.
 2. Replace `SCHEME`, `parse_source`, `fetch` and the service calls; keep the
    protocol plumbing.
 3. Adapt `test_docstore.py`. The module tests cover what an adapter must get
@@ -117,3 +126,10 @@ Resolve artifacts are temporary files (`/tmp/lua_*`) that the CLI moves into its
 store. Behaviour worth keeping: downloads must start with `%PDF-`; `status`
 reports `update-available` when a newer revision exists or when the locked
 revision's bytes changed, and an error when it was deleted.
+
+## Manual release sanity check
+
+To install this repository's and pdfannex's released TDS artifacts into a
+real TeX Live user tree and build a combined document by hand, see
+[`docs/manual-native-texlive-sanity-check.md`](docs/manual-native-texlive-sanity-check.md).
+
