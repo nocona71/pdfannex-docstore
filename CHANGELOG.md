@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.2.0](https://github.com/nocona71/pdfannex-docstore/compare/pdfannex-docstore-v0.1.0...pdfannex-docstore-v0.2.0) (2026-10-07)
+
+
+### Features
+
+* add latexmk bootstrap and TDS installer ([#22](https://github.com/nocona71/pdfannex-docstore/issues/22)) ([4884cdf](https://github.com/nocona71/pdfannex-docstore/commit/4884cdf7609748b7e779b7873baaa5f98683312f))
+* extract pdfannex-docstore into a standalone, self-sufficient repo ([10ebf71](https://github.com/nocona71/pdfannex-docstore/commit/10ebf718bacb602d86f62c6c7fd9455bf8a23c54))
+* HTTP docstore adapter example with mock server ([d6b6d92](https://github.com/nocona71/pdfannex-docstore/commit/d6b6d9255246b40a667c90a3468d17c9595953f8))
+* package docstore adapter for CTAN ([ee00fc8](https://github.com/nocona71/pdfannex-docstore/commit/ee00fc879fb3e668a3d77e0a219e36eb99c9e348))
+* prepare docstore adapter for standalone packaging ([dcf70d5](https://github.com/nocona71/pdfannex-docstore/commit/dcf70d58595d78fa74fb9b3dcbb07b017c58da07))
+* ship CLI in CTAN package ([6f36e3d](https://github.com/nocona71/pdfannex-docstore/commit/6f36e3d0a9793016abca7ee47a162c549213bde4))
+
+
+### Bug Fixes
+
+* resolve annexes with latexmk output directories ([#24](https://github.com/nocona71/pdfannex-docstore/issues/24)) ([2a5c730](https://github.com/nocona71/pdfannex-docstore/commit/2a5c7305bf127a07155287e71efcae426844d973))
+* use pinned pdfannex release for standalone development ([0742a91](https://github.com/nocona71/pdfannex-docstore/commit/0742a91f31d3c066dbe25ff140a96ef119e8ec87))
+
+## Changelog
+
 All notable changes to this package are documented here. This file is
 maintained by [release-please](https://github.com/googleapis/release-please);
 entries below reflect the package's history before and after the extraction
