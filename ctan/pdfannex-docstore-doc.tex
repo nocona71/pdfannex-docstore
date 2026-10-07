@@ -17,6 +17,18 @@ docstore. It is distributed separately from the core \texttt{pdfannex}
 package. The core package does not access the network or know about this
 adapter.
 
+This is a runnable reference adapter for an example HTTP API, not an
+integration with a named third-party document-store product. A service must
+implement the example API described in the source repository. The included
+mock server is for demonstrations and tests, not production use.
+
+The planned \texttt{pdfannex-adapter-template} repository will provide
+service-neutral scaffolding for new adapters. Docstore is intended to remain
+its first complete reference instance, retaining its implementation, package
+name and independent releases. This distribution contains the resolver,
+helper library, companion package and user documentation; the mock server
+and development tooling remain in the source repository.
+
 \section{Requirements}
 
 Use \texttt{pdfannex} dated 2026/05/01 or later, \texttt{texlua}, and

@@ -1,8 +1,20 @@
 # pdfannex-docstore
 
-An optional docstore adapter for the `pdfannex` LaTeX package. It provides
+An optional reference adapter for the example HTTP docstore API, used with
+the `pdfannex` LaTeX package. It provides
 `\includedoc[options]{id}{title}` for including documents from an HTTP
 docstore.
+
+This package does not integrate with a named third-party document-store
+product. The service must implement the example API documented in the source
+repository. Its included mock server is for demonstrations and tests, not
+production use. The package contains the resolver, helper library, companion
+LaTeX package and user documentation; the mock server and development tooling
+remain in the source repository.
+
+The planned `pdfannex-adapter-template` will provide service-neutral scaffolding.
+This repository is intended to remain its first complete reference instance,
+with the existing `pdfannex-docstore` package name and independent releases.
 
 ## Requirements
 

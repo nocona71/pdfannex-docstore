@@ -1,13 +1,23 @@
-# pdfannex-docstore: a pdfannex resolver and template
+# pdfannex-docstore: reference HTTP docstore adapter for pdfannex
 
 A complete, self-contained example of a pdfannex source adapter (Resolver
 Protocol 1), originally developed inside the
 [`nocona71/pdfannex`](https://github.com/nocona71/pdfannex) monorepo as
 `adapter-example/` and extracted to this standalone repository (see that
 repo's [ADR 0017](https://github.com/nocona71/pdfannex/blob/main/docs/decisions/0017-adapter-ci-composite-action.md)).
-Copy this repository as the start of your own adapter (Paperless,
-SharePoint, ...). Nothing here depends on anything outside this repository at
-runtime; it needs `texlua` (TeX Live) and `curl`. Python 3 is needed only for
+This repository remains a complete, runnable reference adapter for the example
+HTTP API described below. It does not integrate with a named third-party
+document-store product. `docstore_server.py` is a mock service for demonstrations
+and tests, not a production document server.
+
+The planned `pdfannex-adapter-template` repository will provide service-neutral
+scaffolding for creating, testing, packaging and releasing new adapters.
+Docstore is intended to be its first concrete instance and reference
+implementation; it will retain its resolver, mock service, fixtures, package
+identity and independent releases. It will not be emptied or renamed, and
+creating the template does not require recreating docstore as a GitHub fork.
+
+The resolver needs `texlua` (TeX Live) and `curl`. Python 3 is needed only for
 the mock server and tests. `pdfannex-docstore.sty` declares a version
 dependency on `pdfannex`, resolved by the user's TeX installation — this repo
 otherwise has no build-time dependency on the core package. Integration/e2e
@@ -58,7 +68,11 @@ Build the separate CTAN/TDS package with `make package`. The CTAN archive is
 companion `.sty`, resolver, helper library, README, license, PDF manual and a
 resolver man page.
 
-## What the example serves
+## Example HTTP API
+
+The resolver expects the following example API. A service must implement this
+API to work with this adapter; arbitrary document-store APIs are not supported.
+The included mock service implements it for demonstrations and tests.
 
 `pdfannex://docstore/<id>[?rev=<n>]` from an HTTP document service:
 
@@ -114,17 +128,20 @@ The package needs no knowledge of the adapter: any scheme name works with
 `prepare`, `update` and `status`, never while compiling. Secrets belong in the
 environment, never in the lock, the requests file or the document.
 
-## Build your own adapter
+## Reference for adapter developers
 
-1. Copy this repository and rename the script to `pdfannex-resolver-SCHEME`.
-2. Replace `SCHEME`, `parse_source`, `fetch` and the service calls; keep the
-   protocol plumbing.
-3. Adapt `test_docstore.py`. The module tests cover what an adapter must get
+The planned `pdfannex-adapter-template` will be the starting point for new
+adapters. Until it is available, this implementation can be studied as a working
+example, not as service-neutral scaffolding:
+
+1. Inspect `pdfannex-resolver-docstore` for source parsing, service calls and
+   protocol plumbing. A new adapter supplies its own scheme and service behavior.
+2. Use `test_docstore.py` as a reference for service-specific tests. They cover what an adapter must get
    right before any integration test: invalid sources and options, a deleted
    document, server outages, bad credentials, redirects, timeouts, tampered content, garbage metadata, batches
    with mixed results and malformed requests. Hash checking against the lock
    is the pdfannex CLI's job, not the adapter's.
-4. Check protocol conformance of any resolver:
+3. Check protocol conformance of any resolver:
 
    ```bash
    cd project && python3 /path/to/conformance.py \
