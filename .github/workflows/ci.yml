@@ -27,16 +27,8 @@ jobs:
             curl make poppler-utils python3 shellcheck texlive-extra-utils texlive-fonts-recommended \
             texlive-latex-base texlive-latex-extra texlive-luatex
 
-      - name: Checkout pdfannex for integration tests
-        uses: actions/checkout@v6
-        with:
-          repository: nocona71/pdfannex
-          path: pdfannex
-
       - name: Test adapter
         uses: ./.github/actions/test
-        with:
-          pdfannex-home: pdfannex
 
       - name: Build CTAN archive
         run: make package

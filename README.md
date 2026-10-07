@@ -10,8 +10,8 @@ SharePoint, ...). Nothing here depends on anything outside this repository at
 runtime; it needs `texlua` (TeX Live) and `curl`. Python 3 is needed only for
 the mock server and tests. `pdfannex-docstore.sty` declares a version
 dependency on `pdfannex`, resolved by the user's TeX installation — this repo
-otherwise has no build-time or CI-time dependency on the core package except
-for its own integration/e2e tests (see below).
+otherwise has no build-time dependency on the core package. Integration/e2e
+tests use a pinned released core package, not a source checkout (see below).
 
 | File | Purpose |
 |---|---|
@@ -20,25 +20,34 @@ for its own integration/e2e tests (see below).
 | `docstore_server.py` | Mock document service (HTTP) with fault injection, for tests and demos |
 | `conformance.py` | Generic protocol conformance check for any resolver |
 | `test_docstore.py` | Module tests of the adapter alone (`make test`) |
-| `test_integration.py` | Plain files and docstore documents in one document, with a real pdfannex checkout and CLI (`PDFANNEX_HOME`, default `..`, i.e. a sibling checkout; skipped if absent) |
+| `test_integration.py` | Plain files and docstore documents in one document, using the pinned released pdfannex package and CLI |
+| `core_dependency.py` | Core release pin, SHA-256 verification, download cache and CTAN-to-TDS layout |
 | `test_package.py` | CTAN/TDS archive checks and isolated TDS/CTAN install locked-build tests (`make test-fast`) |
-| `e2e_ctan.py` | End-to-end install test for the built core and adapter CTAN archives |
+| `e2e_ctan.py` | End-to-end install test for the released core and built adapter CTAN archives |
 | `release_tds_latexmk_e2e.py` | Manual smoke test of released core + adapter TDS artifacts with a first-build `latexmk` run |
 | `build.lua`, `ctan/` | Standalone `l3build` configuration and user-facing package docs |
 | `pdfannex-docstore.sty` | Optional companion package; requires pdfannex dated 2026/05/01 or later |
 | `.github/actions/test/action.yml` | Composite test action invoked by this repo's own CI |
-| `.github/workflows/ci.yml` | CI: unit tests, packaging, and a combined install/e2e test against a sibling `pdfannex` checkout |
+| `.github/workflows/ci.yml` | CI: unit tests, packaging, and combined install/e2e tests against the pinned core release |
 | `.github/workflows/release-please.yml`, `ctan-release.yml` | Independent versioning and CTAN/TDS release, mirroring the core repository |
 
-The composite action runs `make test` and accepts `pdfannex-home` for the core
-checkout used by integration tests. This repository's own CI checks out
-`nocona71/pdfannex` beside the adapter and passes that checkout path. Anyone
-invoking the action elsewhere must install the test tools listed in the
-workflow.
+The composite action runs `make test` against **pdfannex-v0.5.1**. The release
+tag, CTAN asset name and SHA-256 checksum are pinned in `core_dependency.py`;
+update all three together when upgrading the test dependency. No core checkout
+or `PDFANNEX_HOME` is needed. Anyone invoking the action elsewhere must install
+the test tools listed in the workflow.
 
-Run the focused installed-package test with `make test-fast`; it builds core
-and adapter packages in temporary trees and verifies isolated TDS and CTAN
-installations, resolver selection and a locked rebuild. CI additionally has a
+Run the focused package tests with `make test-fast`; they always check adapter
+archives when `l3build` is available. With the required TeX/curl tools, they
+download and verify the pinned core CTAN release and check isolated
+TDS and CTAN installations, resolver selection and a locked rebuild. The
+release is cached under `build/dependencies/`; the first run needs public GitHub
+access, but subsequent runs use the verified cache. Download or checksum errors
+fail the tests rather than silently skipping them. Since this core release has
+no separate TDS asset, the helper maps its released CTAN files into a TDS archive
+without compiling core source. `make core-dependency` prefetches the dependency.
+The devcontainer's `make test-fast` startup check uses the same release and runs
+the full installed-package tests. CI additionally has a
 fresh-container TeX Live package-manager test: it installs only the adapter
 from a local repository, confirms `tlmgr` installs the declared core dependency,
 then tests both local and docstore PDFs through a locked rebuild.
@@ -132,4 +141,3 @@ revision's bytes changed, and an error when it was deleted.
 To install this repository's and pdfannex's released TDS artifacts into a
 real TeX Live user tree and build a combined document by hand, see
 [`docs/manual-native-texlive-sanity-check.md`](docs/manual-native-texlive-sanity-check.md).
-

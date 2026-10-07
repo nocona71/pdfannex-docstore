@@ -27,12 +27,6 @@ jobs:
         with:
           ref: ${{ inputs.release_tag }}
 
-      - name: Checkout pdfannex for integration tests
-        uses: actions/checkout@v6
-        with:
-          repository: nocona71/pdfannex
-          path: pdfannex
-
       - name: Install TeX tooling
         run: |
           sudo apt-get update
@@ -63,8 +57,6 @@ jobs:
           echo "VERSION=$version" >>"$GITHUB_ENV"
 
       - name: Check release source
-        env:
-          PDFANNEX_HOME: pdfannex
         run: make test
 
       - name: Build and version CTAN archive
@@ -80,6 +72,8 @@ jobs:
         run: |
           gh release upload "$RELEASE_TAG" \
             "pdfannex-docstore-ctan-v${VERSION}.zip" \
+            build/distrib/tds/pdfannex-docstore.tds.zip \
+            build/distrib/tds/install-texmfhome-tds.sh \
             --clobber
 
       - name: Upload adapter TDS archive for installation tests

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Test release TDS artifacts with a clean native TeX Live user tree.
 
-Downloads the core pdfannex TDS release artifact from nocona71/pdfannex and
+Uses the pinned core pdfannex CTAN release mapped to TDS and downloads
 this adapter's own TDS release artifact from nocona71/pdfannex-docstore,
 then installs both into a temporary TEXMFHOME and builds a combined showcase
 document. See docs/manual-native-texlive-sanity-check.md.
@@ -21,6 +21,7 @@ sys.path.insert(0, str(HERE))
 
 from docstore_server import DocstoreServer  # noqa: E402
 from test_package import SHOWCASE_TEX, make_pdf  # noqa: E402
+from core_dependency import TAG, ensure_release  # noqa: E402
 
 LATEXMKRC = r"""$out_dir = 'build';
 my $pdfannex_rc = `kpsewhich -format=texmfscripts pdfannex_latexmkrc`;
@@ -62,11 +63,6 @@ def download_release(repo, tag, pattern, destination):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--core-tag",
-        default="",
-        help="pdfannex release tag to test (default: latest)",
-    )
-    parser.add_argument(
         "--adapter-tag",
         default="",
         help="pdfannex-docstore release tag to test (default: latest)",
@@ -79,12 +75,8 @@ def main():
         adapter_artifacts = work / "artifacts/docstore"
         core_artifacts.mkdir(parents=True)
         adapter_artifacts.mkdir(parents=True)
-        download_release(
-            "nocona71/pdfannex", args.core_tag, "*.tds.zip", core_artifacts
-        )
-        download_release(
-            "nocona71/pdfannex", args.core_tag, "install-texmfhome-tds.sh", core_artifacts
-        )
+        shutil.copy2(ensure_release(), core_artifacts / "pdfannex.tds.zip")
+        print(f"Using pinned core release {TAG}")
         download_release(
             "nocona71/pdfannex-docstore", args.adapter_tag, "*.tds.zip", adapter_artifacts
         )
@@ -97,7 +89,7 @@ def main():
 
         core_archive = core_artifacts / "pdfannex.tds.zip"
         adapter_archive = adapter_artifacts / "pdfannex-docstore.tds.zip"
-        core_installer = core_artifacts / "install-texmfhome-tds.sh"
+        core_installer = HERE / "scripts/install-texmfhome-tds.sh"
         adapter_installer = adapter_artifacts / "install-texmfhome-tds.sh"
         for artifact in (
             core_archive,
@@ -192,7 +184,7 @@ def main():
                     "curl",
                     "-fsS",
                     "-H",
-                    "Authorization: ******",
+                    f"Authorization: Bearer {env['PDFANNEX_DOCSTORE_TOKEN']}",
                     f"{server.url}/docs/memo",
                 ],
                 project,
@@ -206,7 +198,7 @@ def main():
                     "-o",
                     os.devnull,
                     "-H",
-                    "Authorization: ******",
+                    f"Authorization: Bearer {env['PDFANNEX_DOCSTORE_TOKEN']}",
                     f"{server.url}/docs/memo/1.pdf",
                 ],
                 project,

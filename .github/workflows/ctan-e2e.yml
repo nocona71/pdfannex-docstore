@@ -42,12 +42,6 @@ jobs:
         with:
           ref: ${{ inputs.release_tag || github.sha }}
 
-      - name: Checkout pdfannex for the core archives
-        uses: actions/checkout@v6
-        with:
-          repository: nocona71/pdfannex
-          path: pdfannex
-
       - name: Get adapter CTAN archive from earlier job
         if: inputs.artifact != ''
         uses: actions/download-artifact@v8
@@ -78,8 +72,18 @@ jobs:
             make texlive-extra-utils texlive-fonts-recommended texlive-latex-base \
             texlive-latex-extra texlive-luatex texlive-xetex
 
-      - name: Build core CTAN and TDS archives from the sibling checkout
-        run: make -C pdfannex package
+      - name: Fetch verified pinned core release
+        run: |
+          make core-dependency
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+          from core_dependency import CTAN_ARCHIVE, TDS_ARCHIVE
+          Path("archive/core").mkdir(parents=True, exist_ok=True)
+          Path("tds/core").mkdir(parents=True, exist_ok=True)
+          shutil.copy2(CTAN_ARCHIVE, "archive/core/pdfannex-ctan.zip")
+          shutil.copy2(TDS_ARCHIVE, "tds/core/pdfannex.tds.zip")
+          PY
 
       - name: Build adapter TDS archive when not supplied
         if: inputs.tds_artifact == ''
@@ -104,9 +108,9 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/w:ro" pdfannex-docstore-e2e:clean bash -euxo pipefail -c '
             python3 /w/e2e_ctan.py \
-              /w/pdfannex/build/pdfannex-ctan.zip \
+              /w/archive/core/pdfannex-ctan.zip \
               /w/archive/adapter/pdfannex-docstore-ctan*.zip
             python3 /w/texlive_e2e.py \
-              /w/pdfannex/build/distrib/tds/pdfannex.tds.zip \
+              /w/tds/core/pdfannex.tds.zip \
               /w/tds/adapter/pdfannex-docstore.tds.zip
           '

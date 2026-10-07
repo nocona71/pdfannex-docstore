@@ -1,8 +1,7 @@
 """Integration test: plain files and docstore documents joined in one document.
 
-Needs a pdfannex checkout (package and CLI). Point PDFANNEX_HOME at it; the default is the
-parent of this repository, i.e. a sibling `pdfannex` checkout. Skipped if not found
-or if texlua, pdflatex, pdftotext or curl are missing.
+Uses the pinned pdfannex release, downloaded and verified on first use.
+Skipped if texlua, pdflatex, pdftotext or curl are missing.
 """
 
 import json
@@ -14,13 +13,11 @@ import tempfile
 import unittest
 
 from docstore_server import DocstoreServer
+from core_dependency import CLI, CORE, ensure_release
 
 HERE = Path(__file__).resolve().parent
-HOME = Path(os.environ.get("PDFANNEX_HOME", HERE.parent))
-CLI = HOME / "cli" / "pdfannex"
-TEX = HOME / "tex"
-NEEDS = (CLI.is_file() and TEX.is_dir()
-         and all(shutil.which(t) for t in ("texlua", "pdflatex", "pdftotext", "curl")))
+TEX = CORE
+NEEDS = all(shutil.which(t) for t in ("texlua", "pdflatex", "pdftotext", "curl"))
 
 SRC = r"\documentclass{article}\pagestyle{empty}\begin{document}%s\end{document}"
 
@@ -73,8 +70,12 @@ DOC_HOST = r"""\documentclass{article}\usepackage{pdfannex-docstore}
 """
 
 
-@unittest.skipUnless(NEEDS, "pdfannex checkout or tools missing (set PDFANNEX_HOME)")
+@unittest.skipUnless(NEEDS, "TeX/curl tools missing")
 class PlainAndDocstore(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        ensure_release()
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.d = Path(self.tmp.name)

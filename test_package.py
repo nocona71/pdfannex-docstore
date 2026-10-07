@@ -11,11 +11,9 @@ import unittest
 import zipfile
 
 from docstore_server import DocstoreServer
+from core_dependency import ensure_release
 
 HERE = Path(__file__).resolve().parent
-CORE = Path(os.environ.get("PDFANNEX_HOME", HERE.parent)).resolve()
-CORE_CLI = CORE / "cli" / "pdfannex"
-CORE_TEX = CORE / "tex" / "pdfannex.sty"
 BUILD_INPUTS = (
     "build.lua",
     "Makefile",
@@ -24,17 +22,6 @@ BUILD_INPUTS = (
     "adapter-lib.lua",
     "scripts",
     "ctan",
-)
-CORE_BUILD_INPUTS = (
-    "build.lua",
-    "tex",
-    "cli",
-    "doc",
-    "testfiles",
-    "README.md",
-    "CHANGELOG.md",
-    "LICENSE",
-    "VERSION",
 )
 CAN_PACKAGE = shutil.which("l3build")
 CAN_INSTALL_TEST = (
@@ -95,6 +82,7 @@ class AdapterPackage(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.tmp.cleanup)
         cls.project = Path(cls.tmp.name) / "project"
         cls.project.mkdir()
         for name in BUILD_INPUTS:
@@ -112,23 +100,7 @@ class AdapterPackage(unittest.TestCase):
         cls.tds_archive = cls.project / "build/distrib/tds/pdfannex-docstore.tds.zip"
         cls.core_tds_archive = None
         if CAN_INSTALL_TEST:
-            core_project = Path(cls.tmp.name) / "core"
-            core_project.mkdir()
-            for name in CORE_BUILD_INPUTS:
-                source = CORE / name
-                target = core_project / name
-                if source.is_dir():
-                    shutil.copytree(source, target)
-                else:
-                    shutil.copy2(source, target)
-            result = run(["l3build", "ctan"], core_project, os.environ.copy(), check=False)
-            if result.returncode:
-                raise RuntimeError(result.stdout + result.stderr)
-            cls.core_tds_archive = core_project / "build/distrib/tds/pdfannex.tds.zip"
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.tmp.cleanup()
+            cls.core_tds_archive = ensure_release()
 
     def test_ctan_and_tds_archives_contain_installable_files(self):
         with zipfile.ZipFile(self.archive) as ctan:
