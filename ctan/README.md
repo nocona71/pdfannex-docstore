@@ -12,7 +12,8 @@ production use. The package contains the resolver, helper library, companion
 LaTeX package and user documentation; the mock server and development tooling
 remain in the source repository.
 
-The planned `pdfannex-adapter-template` will provide service-neutral scaffolding.
+[pdfannex-adapter-template](https://github.com/nocona71/pdfannex-adapter-template),
+currently under development, will provide service-neutral scaffolding.
 This repository is intended to remain its first complete reference instance,
 with the existing `pdfannex-docstore` package name and independent releases.
 

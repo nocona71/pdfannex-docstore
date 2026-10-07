@@ -10,7 +10,8 @@ HTTP API described below. It does not integrate with a named third-party
 document-store product. `docstore_server.py` is a mock service for demonstrations
 and tests, not a production document server.
 
-The planned `pdfannex-adapter-template` repository will provide service-neutral
+[pdfannex-adapter-template](https://github.com/nocona71/pdfannex-adapter-template),
+currently under development, will provide service-neutral
 scaffolding for creating, testing, packaging and releasing new adapters.
 Docstore is intended to be its first concrete instance and reference
 implementation; it will retain its resolver, mock service, fixtures, package
@@ -130,8 +131,9 @@ environment, never in the lock, the requests file or the document.
 
 ## Reference for adapter developers
 
-The planned `pdfannex-adapter-template` will be the starting point for new
-adapters. Until it is available, this implementation can be studied as a working
+[pdfannex-adapter-template](https://github.com/nocona71/pdfannex-adapter-template)
+will be the starting point for new adapters. While its scaffolding is under
+development, this implementation can be studied as a working
 example, not as service-neutral scaffolding:
 
 1. Inspect `pdfannex-resolver-docstore` for source parsing, service calls and
