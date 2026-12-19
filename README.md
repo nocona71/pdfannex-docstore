@@ -10,6 +10,10 @@ HTTP API described below. It does not integrate with a named third-party
 document-store product. `docstore_server.py` is a mock service for demonstrations
 and tests, not a production document server.
 
+> Status: CTAN ready, but not available on CTAN yet (neither is `pdfannex`).
+> Install the TDS archives into your TeX tree as described in
+> [`docs/manual-native-texlive-sanity-check.md`](docs/manual-native-texlive-sanity-check.md).
+
 [pdfannex-adapter-template](https://github.com/nocona71/pdfannex-adapter-template),
 currently under development, will provide service-neutral
 scaffolding for creating, testing, packaging and releasing new adapters.
