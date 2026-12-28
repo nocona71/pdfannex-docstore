@@ -62,17 +62,21 @@ available on \texttt{PATH}.
 
 \section{Reproducible builds}
 
-Run \texttt{pdfannex init}, build the document once, and run
-\texttt{pdfannex prepare document.tex}. The CLI stores the fetched PDF and its
+Run \texttt{pdfannex init} once per project, then
+\texttt{latexmk -pdf document.tex}. With \texttt{pdfannex} 0.10.0 or later,
+\texttt{init} creates the \texttt{.latexmkrc} that lets \texttt{latexmk}
+prepare the sources. Without \texttt{latexmk}, build the document once, run
+\texttt{pdfannex prepare document.tex} and build again. The CLI stores the fetched PDF and its
 SHA-256 identity. Subsequent locked builds use the stored bytes without
 contacting the service or requiring curl. Run \texttt{pdfannex status} to check
 for upstream changes and \texttt{pdfannex update} to accept them.
 
 \section{Installation}
 
-Install the core \texttt{pdfannex} package and this adapter package. The
-TeX distribution should expose \texttt{pdfannex-resolver-docstore} on
-\texttt{PATH}; if it does not, add the adapter's scripts directory to
+Install the core \texttt{pdfannex} package and this adapter package; the
+README of the \href{https://github.com/nocona71/pdfannex-docstore}
+{source repository} has one command for each. The CLI finds
+\texttt{pdfannex-resolver-docstore} in the TeX scripts tree or on
 \texttt{PATH}. Install curl separately when unavailable.
 
 \end{document}
