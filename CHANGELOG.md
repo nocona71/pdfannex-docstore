@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.1](https://github.com/nocona71/pdfannex-docstore/compare/pdfannex-docstore-v0.3.0...pdfannex-docstore-v0.3.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* write the release date into the package, and publish complete releases ([7da2b09](https://github.com/nocona71/pdfannex-docstore/commit/7da2b09191202aa2bc1d49fea8fa992b6bf050bc))
+* write the release date into the package, and publish complete releases ([cb5a8c3](https://github.com/nocona71/pdfannex-docstore/commit/cb5a8c3e7775018d77b499a817088cfea430db70))
+
 ## [0.3.0](https://github.com/nocona71/pdfannex-docstore/compare/pdfannex-docstore-v0.2.0...pdfannex-docstore-v0.3.0) (2026-12-28)
 
 
