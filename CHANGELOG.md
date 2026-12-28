@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/nocona71/pdfannex-docstore/compare/pdfannex-docstore-v0.2.0...pdfannex-docstore-v0.3.0) (2026-12-28)
+
+
+### Features
+
+* install and upgrade with one command ([9a7e296](https://github.com/nocona71/pdfannex-docstore/commit/9a7e2962d383bc034fbeb8d214005d0f950fd387))
+* install and upgrade with one command ([a67ce35](https://github.com/nocona71/pdfannex-docstore/commit/a67ce35f2d4354ec8c69482b0c1d9fdd64c0d547))
+
 ## [0.2.0](https://github.com/nocona71/pdfannex-docstore/compare/pdfannex-docstore-v0.1.0...pdfannex-docstore-v0.2.0) (2026-10-07)
 
 
