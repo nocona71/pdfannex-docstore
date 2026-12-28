@@ -11,8 +11,8 @@ document-store product. `docstore_server.py` is a mock service for demonstration
 and tests, not a production document server.
 
 > Status: CTAN ready, but not available on CTAN yet (neither is `pdfannex`).
-> Install the TDS archives into your TeX tree as described in
-> [`docs/manual-native-texlive-sanity-check.md`](docs/manual-native-texlive-sanity-check.md).
+> Install both from their GitHub releases as described under
+> [Use it with pdfannex](#use-it-with-pdfannex).
 
 [pdfannex-adapter-template](https://github.com/nocona71/pdfannex-adapter-template),
 currently under development, will provide service-neutral
@@ -46,7 +46,7 @@ tests use a pinned released core package, not a source checkout (see below).
 | `.github/workflows/ci.yml` | CI: unit tests, packaging, and combined install/e2e tests against the pinned core release |
 | `.github/workflows/release-please.yml`, `ctan-release.yml` | Independent versioning and CTAN/TDS release, mirroring the core repository |
 
-The composite action runs `make test` against **pdfannex-v0.5.1**. The release
+The composite action runs `make test` against **pdfannex-v0.10.0**. The release
 tag, CTAN asset name and SHA-256 checksum are pinned in `core_dependency.py`;
 update all three together when upgrading the test dependency. No core checkout
 or `PDFANNEX_HOME` is needed. Anyone invoking the action elsewhere must install
@@ -58,9 +58,8 @@ download and verify the pinned core CTAN release and check isolated
 TDS and CTAN installations, resolver selection and a locked rebuild. The
 release is cached under `build/dependencies/`; the first run needs public GitHub
 access, but subsequent runs use the verified cache. Download or checksum errors
-fail the tests rather than silently skipping them. Since this core release has
-no separate TDS asset, the helper maps its released CTAN files into a TDS archive
-without compiling core source. `make core-dependency` prefetches the dependency.
+fail the tests rather than silently skipping them. The helper maps the released
+CTAN files into a TDS archive without compiling core source. `make core-dependency` prefetches the dependency.
 The devcontainer's `make test-fast` startup check uses the same release and runs
 the full installed-package tests. CI additionally has a
 fresh-container TeX Live package-manager test: it installs only the adapter
@@ -109,8 +108,19 @@ Try it: `python3 docstore_server.py ROOT --token SECRET` serves
 
 ## Use it with pdfannex
 
-1. Put `pdfannex-resolver-docstore` and `adapter-lib.lua` in one directory on
-   `PATH` (the CLI finds and invokes the texlua script `pdfannex-resolver-SCHEME`).
+1. Install the core and this adapter into your TeX Live user tree (`TEXMFHOME`,
+   no `sudo`):
+
+   ```bash
+   curl -fsSL https://github.com/nocona71/pdfannex/releases/latest/download/install-latest.sh | bash
+   curl -fsSL https://github.com/nocona71/pdfannex-docstore/releases/latest/download/install-latest.sh | bash
+   ```
+
+   Run the same commands again to upgrade. Each script first checks that
+   everything it needs is installed and asks for confirmation. A first
+   installation prints "no recorded installation", which is expected. To try
+   the adapter from a checkout instead, put `pdfannex-resolver-docstore` and
+   `adapter-lib.lua` in one directory on `PATH`.
 2. In the document, write the URI or define a command:
 
    ```latex
@@ -121,10 +131,19 @@ Try it: `python3 docstore_server.py ROOT --token SECRET` serves
    \includeannex{pdfannex://docstore/contract-42?rev=2}{Contract, rev. 2}
    ```
 
-3. For the explicit workflow, run `pdfannex init`, build once, and run
-   `pdfannex prepare document.tex`. Alternatively, enable the optional
-   [latexmk integration](https://github.com/nocona71/pdfannex/blob/main/docs/latexmk-integration.md)
-   to prepare sources automatically during `latexmk document.tex`.
+3. Set `PDFANNEX_DOCSTORE_URL` and, if needed, `PDFANNEX_DOCSTORE_TOKEN` as
+   described above. Then run:
+
+   ```bash
+   pdfannex init                # once per project
+   latexmk -pdf document.tex    # downloads and locks the PDFs, then builds
+   ```
+
+   With `pdfannex` 0.10.0 or later, `init` also creates the `.latexmkrc` that
+   lets `latexmk` prepare the sources; see the
+   [latexmk integration guide](https://github.com/nocona71/pdfannex/blob/main/docs/latexmk-integration.md).
+   Without `latexmk`, build once, run `pdfannex prepare document.tex` and
+   build again.
    `pdfannex status document.tex` reports `update-available` when a newer
    revision appears; `pdfannex update document.tex` accepts it.
 

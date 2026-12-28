@@ -31,9 +31,9 @@ resolver.
 
 ## Installation and use
 
-Install `pdfannex` and `pdfannex-docstore`. Make sure the TeX distribution makes
-the `pdfannex-resolver-docstore` script available on `PATH`; otherwise add its
-scripts directory. Install curl separately if it is not already available.
+Install `pdfannex` and `pdfannex-docstore`. The `pdfannex` command finds the
+`pdfannex-resolver-docstore` script in the TeX scripts tree or on `PATH`.
+Install curl separately if it is not already available.
 
 ```latex
 \usepackage{pdfannex-docstore}

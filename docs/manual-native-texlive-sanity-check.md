@@ -14,21 +14,13 @@ cannot safely claim files that it did not install.
 
 ## Download the TDS artifacts
 
-The core dependency is pinned to `pdfannex-v0.5.1`. This release supplies a
-CTAN archive, not a separate TDS artifact. From this repository checkout,
-use the checksum-verifying helper to assemble a TDS layout from the released
-files. This adapter's own artifacts are attached to a release of this
-repository; `gh` resolves "latest" automatically when no tag is given.
+`gh` resolves "latest" automatically when no tag is given.
 
 ```bash
 mkdir -p /tmp/pdfannex-artifacts/core /tmp/pdfannex-artifacts/docstore
-make core-dependency
-python3 - <<'PY'
-import shutil
-from core_dependency import TDS_ARCHIVE
-shutil.copy2(TDS_ARCHIVE, "/tmp/pdfannex-artifacts/core/pdfannex.tds.zip")
-shutil.copy2("scripts/install-texmfhome-tds.sh", "/tmp/pdfannex-artifacts/core/")
-PY
+gh release download --repo nocona71/pdfannex \
+  --pattern pdfannex.tds.zip --pattern install-texmfhome-tds.sh \
+  --dir /tmp/pdfannex-artifacts/core
 gh release download --repo nocona71/pdfannex-docstore \
   --pattern '*.tds.zip' --pattern 'install-texmfhome-tds.sh' \
   --dir /tmp/pdfannex-artifacts/docstore
@@ -68,7 +60,9 @@ distribution or use `tlmgr`.
 
 ## Install and uninstall
 
-Install both TDS archives without `sudo`:
+The `install-latest.sh` script of each release installs and upgrades in one
+command; see the [README](../README.md#use-it-with-pdfannex). To do it by hand,
+install both TDS archives without `sudo`:
 
 ```bash
 CORE="/tmp/pdfannex-artifacts/core"
@@ -103,15 +97,19 @@ export PDFANNEX_DOCSTORE_URL=http://127.0.0.1:8080
 export PDFANNEX_DOCSTORE_TOKEN=test-token
 ```
 
-Enable the optional project-local latexmk integration as described in
-[pdfannex's latexmk integration guide](https://github.com/nocona71/pdfannex/blob/main/docs/latexmk-integration.md).
-Then run the normal single command:
+Set up the project once, then build:
 
 ```bash
+pdfannex init
 latexmk -lualatex showcase.tex
 ```
 
-The first run initializes the lock, resolves the local and docstore PDFs after
+With `pdfannex` 0.10.0 or later, `init` creates `pdfannex.lock` and a
+`.latexmkrc` for the project; for older versions and existing `latexmk`
+configurations, see
+[pdfannex's latexmk integration guide](https://github.com/nocona71/pdfannex/blob/main/docs/latexmk-integration.md).
+
+The first build resolves the local and docstore PDFs after
 the discovery pass, and reruns LuaLaTeX until references converge. A
 subsequent locked build uses the stored artifacts without contacting the
 server. This repository's [README](../README.md) documents the mock server
